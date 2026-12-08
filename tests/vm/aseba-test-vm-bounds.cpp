@@ -22,6 +22,8 @@ extern "C" void AsebaNativeFunction(AsebaVMState*, uint16_t) {}
 extern "C" void AsebaWriteBytecode(AsebaVMState*) {}
 extern "C" void AsebaResetIntoBootloader(AsebaVMState*) {}
 extern "C" void AsebaPutVmToSleep(AsebaVMState*) {}
+// defined in vm.c but not declared in vm.h
+extern "C" void AsebaVMStep(AsebaVMState* vm);
 
 static const uint16_t VAR_DECL(300), VAR_ALLOC(512), BC_DECL(64), BC_ALLOC(256), STACK_N(32);
 static const int16_t SENTINEL((int16_t)0xA5A5);
@@ -31,16 +33,20 @@ struct Fixture
 	AsebaVMState vm;
 	std::vector<uint16_t> bytecode;
 	std::vector<int16_t> variables;
+	std::vector<int16_t> variablesOld;
 	std::vector<int16_t> stack;
 	Fixture() :
+		vm(),
 		bytecode(BC_ALLOC, 0), // past BC_DECL: 0 == STOP, so a runaway pc halts
 		variables(VAR_ALLOC, 0),
+		variablesOld(VAR_ALLOC, 0),
 		stack(STACK_N, 0)
 	{
 		vm.nodeId = 1;
 		vm.bytecode = &bytecode[0];
 		vm.bytecodeSize = BC_DECL;
 		vm.variables = &variables[0];
+		vm.variablesOld = &variablesOld[0];
 		vm.variablesSize = VAR_DECL;
 		vm.stack = &stack[0];
 		vm.stackSize = STACK_N;
